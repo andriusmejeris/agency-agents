@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEXUS AI — Interaktyvus Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF8F4;
+    --white: #FFFFFF;
+    --navy: #0F2645;
+    --navy-mid: #1A3A6B;
+    --navy-light: #2C5282;
+    --gold: #C9963A;
+    --gold-light: #E8B860;
+    --steel-light: #7BA3D4;
+    --mint-dark: #2D8B6F;
+    --red: #C53030;
+    --text-primary: #0F2645;
+    --text-secondary: #4A5568;
+    --text-muted: #718096;
+    --border: #E2E8F0;
+    --shadow-sm: 0 2px 8px rgba(15,38,69,0.08);
+    --shadow-md: 0 8px 32px rgba(15,38,69,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-primary);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 272px;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 22px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-box {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+  .logo-text { font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 0.1em; color: white; }
+  .logo-sub { font-family: 'DM Mono', monospace; font-size: 9px; color: rgba(255,255,255,0.32); letter-spacing: 0.12em; margin-top: 2px; }
+
+  .officer-card {
+    margin: 14px 16px;
+    padding: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    display: none;
+  }
+  .officer-card.visible { display: block; animation: fade-up 0.4s ease; }
+  .officer-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.2em; color: rgba(255,255,255,0.32); margin-bottom: 6px; }
+  .officer-name { font-size: 14px; font-weight: 600; color: white; margin-bottom: 2px; }
+  .officer-badge { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gold-light); }
+  .officer-status {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 8px; font-size: 11px; color: rgba(255,255,255,0.45);
+  }
+  .dot-green {
+    width: 6px; height: 6px; border-radius: 50%; background: #6BCB77;
+    animation: pulse-green 2s infinite;
+  }
+  @keyframes pulse-green {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(107,203,119,0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(107,203,119,0); }
+  }
+
+  .steps-nav { padding: 6px 14px; flex: 1; }
+  .steps-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.2em; color: rgba(255,255,255,0.28); padding: 14px 6px 8px; }
+  .step-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 8px; border-radius: 8px; margin-bottom: 2px;
+    cursor: default; transition: background 0.2s;
+  }
+  .step-item.s-active { background: rgba(255,255,255,0.08); }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 600;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.35);
+    transition: all 0.3s;
+  }
+  .step-item.s-active .step-num { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .step-item.s-done .step-num { background: var(--mint-dark); border-color: var(--mint-dark); color: white; }
+  .step-title { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.42); transition: color 0.3s; }
+  .step-item.s-active .step-title { color: white; }
+  .step-item.s-done .step-title { color: rgba(255,255,255,0.55); }
+  .step-sub { font-size: 10px; color: rgba(255,255,255,0.25); font-family: 'DM Mono', monospace; margin-top: 1px; }
+
+  .sidebar-footer { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .sys-row {
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: rgba(255,255,255,0.28); margin-bottom: 5px;
+  }
+  .sys-row span:last-child { color: rgba(255,255,255,0.55); }
+
+  /* ── MAIN ── */
+  .main { flex: 1; overflow-y: auto; background: var(--cream); }
+
+  .step-panel { display: none; min-height: 100vh; padding: 52px 56px; flex-direction: column; justify-content: center; }
+  .step-panel.s-active { display: flex; }
+
+  /* ── TYPOGRAPHY ── */
+  .ptag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 4px; margin-bottom: 18px; font-weight: 500;
+  }
+  .ptag-navy { background: rgba(15,38,69,0.08); color: var(--navy); border: 1px solid rgba(15,38,69,0.14); }
+  .ptag-red  { background: rgba(197,48,48,0.08); color: var(--red); border: 1px solid rgba(197,48,48,0.2); }
+  .ptag-gold { background: rgba(201,150,58,0.1); color: var(--gold); border: 1px solid rgba(201,150,58,0.28); }
+  .ptag-mint { background: rgba(45,139,111,0.08); color: var(--mint-dark); border: 1px solid rgba(45,139,111,0.2); }
+
+  .panel-title { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 700; color: var(--navy); line-height: 1.1; margin-bottom: 8px; }
+  .panel-desc { font-size: 15px; color: var(--text-secondary); font-weight: 300; margin-bottom: 32px; max-width: 540px; line-height: 1.65; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.18em; color: var(--text-muted); margin-bottom: 7px; }
+  .form-input {
+    width: 100%; padding: 11px 15px;
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text-primary); outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--navy-light); }
+  .form-select {
+    width: 100%; padding: 11px 15px;
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text-primary); outline: none; cursor: pointer;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 12px 26px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.22s; letter-spacing: 0.01em;
+  }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: var(--navy-mid); transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; transform: none; }
+  .btn-ghost { background: transparent; color: var(--text-secondary); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* ── INFO BOXES ── */
+  .ibox { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+  .ibox-gold { background: rgba(201,150,58,0.07); border: 1px solid rgba(201,150,58,0.24); color: #7B5E1F; }
+  .ibox-mint { background: rgba(45,139,111,0.07); border: 1px solid rgba(45,139,111,0.2); color: var(--mint-dark); }
+  .ibox-red  { background: rgba(197,48,48,0.06); border: 1px solid rgba(197,48,48,0.18); color: var(--red); }
+
+  /* ── BIOMETRIC BUTTON ── */
+  .bio-btn {
+    width: 100%; padding: 17px;
+    background: var(--navy); border: none; border-radius: 12px;
+    color: white; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.3s; margin-top: 16px;
+  }
+  .bio-btn:hover { background: var(--navy-mid); }
+  .bio-btn.scanning { animation: scan-pulse 0.9s ease-in-out infinite; background: var(--navy-light); }
+  .bio-btn.bio-ok { background: var(--mint-dark); }
+  @keyframes scan-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(44,82,130,0.5); }
+    50% { box-shadow: 0 0 0 14px rgba(44,82,130,0); }
+  }
+
+  /* ── BPK CHIP ── */
+  .bpk-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; margin-top: 6px;
+    background: rgba(15,38,69,0.06); border: 1px solid rgba(15,38,69,0.12);
+    border-radius: 4px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--navy);
+  }
+
+  /* ── RECORDING LAYOUT ── */
+  .rec-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+  .rec-panel {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .rec-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .rec-header-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: var(--text-muted); }
+  .rec-indicator { display: flex; align-items: center; gap: 6px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--red); }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: blink 1s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
+
+  .rec-body { flex: 1; padding: 18px; overflow-y: auto; }
+  .rec-footer {
+    padding: 14px 18px; border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: center; flex-shrink: 0;
+  }
+
+  /* waveform */
+  .waveform { height: 44px; display: flex; align-items: center; gap: 2.5px; margin-bottom: 18px; }
+  .wave-bar {
+    width: 3px; border-radius: 2px; background: var(--navy-light);
+    animation: wave-anim var(--dur, 0.8s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes wave-anim {
+    0%, 100% { height: 4px; opacity: 0.25; }
+    50% { height: var(--h, 18px); opacity: 0.75; }
+  }
+
+  /* transcript */
+  .t-line {
+    font-size: 13.5px; color: var(--text-primary); line-height: 1.65;
+    margin-bottom: 8px; padding: 9px 13px;
+    background: var(--cream); border-radius: 7px;
+    border-left: 3px solid var(--border);
+    animation: fade-up 0.3s ease;
+  }
+  .t-line.flagged { border-left-color: var(--gold); background: rgba(201,150,58,0.04); }
+  .t-cursor { display: inline-block; width: 2px; height: 13px; background: var(--navy); animation: blink 0.65s step-end infinite; vertical-align: middle; margin-left: 1px; }
+
+  /* alerts */
+  .alerts-panel {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .alerts-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .alerts-count {
+    background: var(--red); color: white;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .alerts-body { flex: 1; padding: 14px; overflow-y: auto; }
+  .alert-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 28px 12px; }
+
+  .ai-alert {
+    padding: 11px 13px; border-radius: 9px; margin-bottom: 9px;
+    font-size: 12px; line-height: 1.5; border: 1px solid;
+    animation: slide-in 0.35s ease;
+  }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+  .ai-alert.warning { background: rgba(201,150,58,0.07); border-color: rgba(201,150,58,0.28); color: #7B5E1F; }
+  .ai-alert.info    { background: rgba(15,38,69,0.04); border-color: rgba(15,38,69,0.13); color: var(--text-secondary); }
+  .ai-alert.action  { background: rgba(197,48,48,0.05); border-color: rgba(197,48,48,0.18); color: var(--red); }
+  .ai-alert-title { font-weight: 600; margin-bottom: 3px; }
+  .ai-action-btn {
+    display: inline-block; margin-top: 7px; padding: 3px 9px;
+    background: white; border: 1px solid var(--border);
+    border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer; color: var(--navy);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── VERIFY LAYOUT ── */
+  .verify-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+
+  .doc-preview {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .doc-hdr {
+    background: var(--navy); padding: 14px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.55);
+  }
+  .doc-body { padding: 22px; }
+  .doc-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .doc-ref { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 18px; }
+
+  .gzone {
+    padding: 12px 14px; border: 1.5px dashed var(--border);
+    border-radius: 8px; margin-bottom: 8px;
+    position: relative; cursor: crosshair; transition: border-color 0.25s, background 0.25s;
+    user-select: none;
+  }
+  .gzone:hover { border-color: var(--gold); background: rgba(201,150,58,0.03); }
+  .gzone.gz-done { border-color: var(--mint-dark); border-style: solid; background: rgba(45,139,111,0.04); }
+  .gzone-label { font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: 0.14em; color: var(--text-muted); margin-bottom: 4px; }
+  .gzone.gz-done .gzone-label { color: var(--mint-dark); }
+  .gzone-text { font-size: 12.5px; color: var(--text-primary); line-height: 1.55; }
+  .gz-bar-wrap { height: 2px; background: var(--border); border-radius: 1px; margin-top: 7px; overflow: hidden; }
+  .gz-bar { height: 100%; background: var(--gold); border-radius: 1px; width: 0%; transition: width 0.08s linear; }
+  .gzone.gz-done .gz-bar { background: var(--mint-dark); width: 100%; }
+  .gz-tick { position: absolute; top: 9px; right: 11px; font-size: 13px; display: none; }
+  .gzone.gz-done .gz-tick { display: block; }
+
+  /* verify checklist */
+  .verify-col { display: flex; flex-direction: column; gap: 14px; }
+  .vcrd {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; transition: all 0.3s;
+  }
+  .vcrd.v-active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,150,58,0.1); }
+  .vcrd.v-done   { border-color: var(--mint-dark); }
+  .vcrd.v-locked { opacity: 0.45; pointer-events: none; }
+  .vcrd-num { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 5px; }
+  .vcrd.v-done .vcrd-num { color: var(--mint-dark); }
+  .vcrd-title { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 7px; }
+  .vcrd p { font-size: 11.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px; }
+
+  .pbar-wrap { margin: 6px 0; }
+  .pbar-bg { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .pbar-fill { height: 100%; border-radius: 3px; transition: width 0.1s linear; }
+  .pbar-gold { background: var(--gold); }
+  .pbar-navy { background: var(--navy-light); }
+  .pbar-mint { background: var(--mint-dark); }
+  .pbar-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text-muted); margin-top: 3px; }
+
+  /* quiz */
+  .quiz-opts { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .qopt {
+    padding: 7px 11px; border: 1.5px solid var(--border); border-radius: 6px;
+    font-size: 12px; cursor: pointer; transition: all 0.18s; background: var(--white);
+    font-family: 'DM Mono', monospace;
+  }
+  .qopt:hover { border-color: var(--navy); }
+  .qopt.q-correct { border-color: var(--mint-dark); background: rgba(45,139,111,0.07); color: var(--mint-dark); font-weight: 600; }
+  .qopt.q-wrong   { border-color: var(--red); background: rgba(197,48,48,0.05); color: var(--red); }
+
+  /* sign button */
+  .sign-btn {
+    width: 100%; padding: 13px; border: none; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    background: var(--border); color: var(--text-muted); cursor: not-allowed; transition: all 0.35s;
+  }
+  .sign-btn.s-ready {
+    background: var(--gold); color: var(--navy); cursor: pointer;
+    box-shadow: 0 4px 18px rgba(201,150,58,0.32);
+  }
+  .sign-btn.s-ready:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  /* ── COMPLETE ── */
+  .complete-wrap { max-width: 540px; margin: 0 auto; text-align: center; padding: 32px 0; }
+  .success-icon {
+    width: 76px; height: 76px; background: var(--mint-dark); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; margin: 0 auto 22px;
+    animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes pop-in { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .hash-box {
+    background: var(--navy); border-radius: 10px; padding: 14px 18px;
+    margin: 18px 0; font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--gold-light); word-break: break-all; text-align: left; line-height: 1.65;
+  }
+  .hash-label { font-size: 8px; letter-spacing: 0.2em; color: rgba(255,255,255,0.3); margin-bottom: 5px; }
+  .c-stats { display: flex; gap: 20px; justify-content: center; margin: 22px 0; }
+  .c-stat { text-align: center; }
+  .c-stat-num { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--navy); }
+  .c-stat-lbl { font-family: 'DM Mono', monospace; font-size: 8px; color: var(--text-muted); letter-spacing: 0.14em; }
+  .c-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+  /* ── UTILS ── */
+  @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fade-up 0.35s ease; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">L</div>
+    <div>
+      <div class="logo-text">LEXUS AI</div>
+      <div class="logo-sub">DEMO · v0.1</div>
+    </div>
+  </div>
+
+  <div class="officer-card" id="officer-card">
+    <div class="officer-label">PRISIJUNGĘS PAREIGŪNAS</div>
+    <div class="officer-name" id="o-name">—</div>
+    <div class="officer-badge" id="o-badge">—</div>
+    <div class="officer-status"><div class="dot-green"></div><span>Sesija aktyvi</span></div>
+  </div>
+
+  <div class="steps-nav">
+    <div class="steps-label">PROTOKOLO EIGA</div>
+    <div class="step-item s-active" id="nav-1">
+      <div class="step-num">1</div>
+      <div><div class="step-title">Prisijungimas</div><div class="step-sub">Biometrinė autentikacija</div></div>
+    </div>
+    <div class="step-item" id="nav-2">
+      <div class="step-num">2</div>
+      <div><div class="step-title">Incidento pradžia</div><div class="step-sub">Proceso tipas ir duomenys</div></div>
+    </div>
+    <div class="step-item" id="nav-3">
+      <div class="step-num">3</div>
+      <div><div class="step-title">Įrašymas</div><div class="step-sub">STT transkripcija + DI</div></div>
+    </div>
+    <div class="step-item" id="nav-4">
+      <div class="step-num">4</div>
+      <div><div class="step-title">Verifikacija</div><div class="step-sub">Akys · Laikas · Sąmoningumas</div></div>
+    </div>
+    <div class="step-item" id="nav-5">
+      <div class="step-num">5</div>
+      <div><div class="step-title">Pasirašyta</div><div class="step-sub">Blockchain · Archyvas</div></div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sys-row"><span>Sistemos būsena</span><span>🟢 Aktyvi</span></div>
+    <div class="sys-row"><span>STT variklis</span><span>Whisper v3</span></div>
+    <div class="sys-row"><span>DB jungtis</span><span>Policijos IS</span></div>
+    <div class="sys-row"><span>Blockchain</span><span>Sinchronizuota</span></div>
+    <div class="sys-row" id="sess-row"><span>Sesija</span><span id="sess-time">00:00</span></div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- STEP 1: LOGIN -->
+  <section class="step-panel s-active" id="panel-1">
+    <div class="ptag ptag-navy">🔐 &nbsp;AUTENTIKACIJA</div>
+    <h1 class="panel-title">Prisijungimas prie<br>LEXUS AI sistemos</h1>
+    <p class="panel-desc">Įveskite tarnybinį pažymėjimą ir patvirtinkite biometrinę tapatybę. Sistema automatiškai sinchronizuosis su Policijos IS.</p>
+    <div style="max-width:460px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">VARDAS IR PAVARDĖ</label>
+          <input class="form-input" id="inp-name" type="text" value="A. Kazlauskas">
+        </div>
+        <div class="form-group">
+          <label class="form-label">TARNYBINIS NR.</label>
+          <input class="form-input" id="inp-badge" type="text" value="LT-2847">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PADALINYS</label>
+        <select class="form-select">
+          <option>Vilniaus APK · 1-asis skyrius</option>
+          <option>Vilniaus APK · 2-asis skyrius</option>
+          <option>Kauno APK · 1-asis skyrius</option>
+        </select>
+      </div>
+      <div class="ibox ibox-gold">
+        <span>🛡️</span>
+        <span>Biometriniai duomenys nėra saugomi — naudojami tik sesijos tapatybės patvirtinimui (BDAR §9 išimtis).</span>
+      </div>
+      <button class="bio-btn" id="bio-btn" onclick="doLogin()">
+        <span id="bio-icon">👁️</span>
+        <span id="bio-txt">Patvirtinti biometriniu skaitytuvu</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP 2: SETUP -->
+  <section class="step-panel" id="panel-2">
+    <div class="ptag ptag-navy">📋 &nbsp;INCIDENTO PRADŽIA</div>
+    <h1 class="panel-title">Proceso duomenys</h1>
+    <p class="panel-desc">Pasirinkite proceso tipą — sistema automatiškai priskiria BPK straipsnį ir paruošia šabloną.</p>
+    <div style="max-width:540px;">
+      <div class="form-group">
+        <label class="form-label">PROCESO TIPAS</label>
+        <select class="form-select" id="proc-type" onchange="updateBPK()">
+          <option value="sulaikymas">Sulaikymas</option>
+          <option value="krata">Kratė</option>
+          <option value="apklausa">Apklausa</option>
+          <option value="patikrinimas">Patikrinimas vietoje</option>
+        </select>
+        <div class="bpk-chip" id="bpk-chip">⚖️ BPK §140 — Sulaikymas</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">VIETA</label>
+          <input class="form-input" type="text" value="Vilnius, Gedimino pr. 15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">DATA IR LAIKAS</label>
+          <input class="form-input" id="inp-dt" readonly style="background:#f7f7f7;cursor:default;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SULAIKYTOJO DUOMENYS</label>
+        <input class="form-input" id="inp-person" type="text" placeholder="Asmens kodas arba vardas..." oninput="personLookup(this)">
+        <div id="person-result" style="display:none;margin-top:6px;">
+          <div class="ibox ibox-mint" style="margin-bottom:0;">
+            <span>✓</span><span id="person-txt">Asmuo rastas</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PAPILDOMA INFORMACIJA</label>
+        <input class="form-input" type="text" placeholder="Trumpas incidento aprašymas (neprivaloma)">
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="startSession()">⏺ Pradėti Įrašymą</button>
+        <button class="btn btn-ghost" onclick="goTo(1)">← Atgal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: RECORDING -->
+  <section class="step-panel" id="panel-3" style="padding-bottom:32px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-shrink:0;">
+      <div>
+        <div class="ptag ptag-red" style="margin-bottom:6px;">⏺ &nbsp;ĮRAŠOMA</div>
+        <div class="panel-title" style="font-size:26px;margin-bottom:0;">Transkripcija · Realus laikas</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;color:var(--text-muted);">TRUKMĖ</div>
+        <div style="font-family:'DM Mono',monospace;font-size:22px;color:var(--navy);font-weight:500;" id="rec-timer">00:00</div>
+      </div>
+    </div>
+    <div class="rec-layout">
+      <div class="rec-panel">
+        <div class="rec-header">
+          <span class="rec-header-title">TRANSKRIPCIJA · WHISPER V3</span>
+          <div class="rec-indicator"><div class="rec-dot"></div><span>REC</span></div>
+        </div>
+        <div class="rec-body" id="rec-body">
+          <div class="waveform" id="waveform"></div>
+          <div id="transcript-area"></div>
+        </div>
+        <div class="rec-footer">
+          <button class="btn btn-ghost" onclick="goTo(2)" style="padding:10px 18px;">← Atgal</button>
+          <div style="flex:1;font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);" id="rec-hint">Įrašoma...</div>
+          <button class="btn btn-primary" id="stop-btn" disabled onclick="stopRecording()" style="padding:10px 22px;">⏹ Baigti įrašymą</button>
+        </div>
+      </div>
+      <div class="alerts-panel">
+        <div class="alerts-header">
+          <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.14em;color:var(--text-muted);">DI PERSPĖJIMAI</span>
+          <div class="alerts-count" id="a-count">0</div>
+        </div>
+        <div class="alerts-body" id="alerts-body">
+          <div class="alert-empty">
+            <div style="font-size:28px;margin-bottom:8px;">🎧</div>
+            Sistema analizuoja kalbą realiu laiku...
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: VERIFY -->
+  <section class="step-panel" id="panel-4">
+    <div class="ptag ptag-gold">🔐 &nbsp;VERIFIKACIJA</div>
+    <h1 class="panel-title" style="font-size:30px;margin-bottom:6px;">Dokumento patvirtinimas</h1>
+    <p class="panel-desc" style="margin-bottom:22px;">Užveskite pelę ant kiekvienos sekcijos (2 sek.) → palaukite laiko barjero → atsakykite į klausimą.</p>
+    <div class="verify-layout">
+      <div class="doc-preview">
+        <div class="doc-hdr">
+          <span>SULAIKYMO PROTOKOLAS · PROJEKTAS</span>
+          <span style="color:rgba(255,255,255,0.3);font-size:9px;">SHA: ██████████</span>
+        </div>
+        <div class="doc-body">
+          <div class="doc-title">Sulaikymo Protokolas</div>
+          <div class="doc-ref">NR. LT-2025-VLN-0847 · BPK §140 · <span id="doc-dt"></span></div>
+
+          <div class="gzone" id="gz-1" onmouseenter="gazeIn('gz-1')" onmouseleave="gazeOut('gz-1')">
+            <div class="gzone-label">SEKCIJA 1 · PAREIGŪNO DUOMENYS</div>
+            <div class="gzone-text">Ltn. A. Kazlauskas, Nr. LT-2847, Vilniaus APK 1-asis skyrius. Sulaikymas įvykdytas <span id="doc-time"></span>.</div>
+            <div class="gz-bar-wrap"><div class="gz-bar" id="gbar-gz-1"></div></div>
+            <div class="gz-tick">✅</div>
+          </div>
+
+          <div class="gzone" id="gz-2" onmouseenter="gazeIn('gz-2')" onmouseleave="gazeOut('gz-2')">
+            <div class="gzone-label">SEKCIJA 2 · SULAIKYTOJO DUOMENYS</div>
+            <div class="gzone-text">Jonas Petrauskas, gim. 1990-03-12, asmens kodas 39003121234. Sulaikymo pagrindas: įtarimas dėl vagystės (BK §178).</div>
+            <div class="gz-bar-wrap"><div class="gz-bar" id="gbar-gz-2"></div></div>
+            <div class="gz-tick">✅</div>
+          </div>
+
+          <div class="gzone" id="gz-3" onmouseenter="gazeIn('gz-3')" onmouseleave="gazeOut('gz-3')">
+            <div class="gzone-label">SEKCIJA 3 · SULAIKYMO APLINKYBĖS</div>
+            <div class="gzone-text">Vieta: Vilnius, Gedimino pr. 15. Liudytojas K. Jonaitis nurodė matęs ginklą. Sulaikytasis perskaitė teises (BPK §187) ir atsisakė duoti parodymus.</div>
+            <div class="gz-bar-wrap"><div class="gz-bar" id="gbar-gz-3"></div></div>
+            <div class="gz-tick">✅</div>
+          </div>
+
+          <div class="gzone" id="gz-4" onmouseenter="gazeIn('gz-4')" onmouseleave="gazeOut('gz-4')">
+            <div class="gzone-label">SEKCIJA 4 · DI PERSPĖJIMŲ PATVIRTINIMAS</div>
+            <div class="gzone-text">DI sistema: liudytojo minėtas ginklas įtrauktas į protokolą (§138 pareigojimas). Pareigūnas sąmoningai patvirtina šį faktą.</div>
+            <div class="gz-bar-wrap"><div class="gz-bar" id="gbar-gz-4"></div></div>
+            <div class="gz-tick">✅</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="verify-col">
+        <!-- A: Gaze -->
+        <div class="vcrd v-active" id="vcrd-a">
+          <div class="vcrd-num">ŽINGSNIS 1 / 3 · AKIŲ FIKSACIJA</div>
+          <div class="vcrd-title">👁️ Perskaitykite kiekvieną sekciją</div>
+          <p>Užveskite pelę ant sekcijos ir palaikykite 2 sekundes kol juosta pasieks 100%.</p>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);" id="gz-count-txt">0 / 4 sekcijų</div>
+          <div class="pbar-wrap">
+            <div class="pbar-bg"><div class="pbar-fill pbar-gold" id="gz-overall" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <!-- B: Timer -->
+        <div class="vcrd v-locked" id="vcrd-b">
+          <div class="vcrd-num">ŽINGSNIS 2 / 3 · LAIKO BARJERAS</div>
+          <div class="vcrd-title">⏳ Minimalus skaitymo laikas</div>
+          <p>T = (žodžiai ÷ 180) × 0.85 = <strong>14 sek.</strong></p>
+          <div class="pbar-wrap">
+            <div class="pbar-bg"><div class="pbar-fill pbar-navy" id="t-bar" style="width:0%"></div></div>
+          </div>
+          <div class="pbar-meta"><span>Laikas</span><span id="t-countdown">14s</span></div>
+        </div>
+
+        <!-- C: Quiz -->
+        <div class="vcrd v-locked" id="vcrd-c">
+          <div class="vcrd-num">ŽINGSNIS 3 / 3 · SĄMONINGUMO TESTAS</div>
+          <div class="vcrd-title">🧠 Atsitiktinis klausimas</div>
+          <p>Koks sulaikytojo asmens kodas?</p>
+          <div class="quiz-opts">
+            <div class="qopt" onclick="checkQ(this,false)">39003121999</div>
+            <div class="qopt" onclick="checkQ(this,true)">39003121234</div>
+            <div class="qopt" onclick="checkQ(this,false)">39901231234</div>
+            <div class="qopt" onclick="checkQ(this,false)">30003121234</div>
+          </div>
+        </div>
+
+        <button class="sign-btn" id="sign-btn" onclick="doSign()">🔒 Pasirašymas užblokuotas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: COMPLETE -->
+  <section class="step-panel" id="panel-5">
+    <div class="complete-wrap">
+      <div class="success-icon">✅</div>
+      <div class="ptag ptag-mint" style="display:inline-flex;margin-bottom:14px;">✦ &nbsp;PASIRAŠYTA</div>
+      <h1 class="panel-title" style="text-align:center;">Protokolas užantspauduotas<br>blockchain'e</h1>
+      <p class="panel-desc" style="text-align:center;margin:10px auto 0;">Dokumentas teisiškai galiojantis. Automatiškai persiųstas į archyvą ir tyrėjo portalą.</p>
+      <div class="c-stats">
+        <div class="c-stat">
+          <div class="c-stat-num" id="final-dur">—</div>
+          <div class="c-stat-lbl">PROTOKOLO TRUKMĖ</div>
+        </div>
+        <div class="c-stat">
+          <div class="c-stat-num">4 / 4</div>
+          <div class="c-stat-lbl">SEKCIJOS PERSKAITYTOS</div>
+        </div>
+        <div class="c-stat">
+          <div class="c-stat-num">100%</div>
+          <div class="c-stat-lbl">BPK ATITIKTIS</div>
+        </div>
+      </div>
+      <div class="hash-box">
+        <div class="hash-label">BLOCKCHAIN HASH · SHA-256</div>
+        <span id="final-hash"></span>
+      </div>
+      <div class="c-actions">
+        <button class="btn btn-primary" onclick="alert('PDF eksportas (demo)')">⬇ Atsisiųsti PDF</button>
+        <button class="btn btn-ghost" onclick="alert('Persiųsta tyrėjui (demo)')">📤 Persiųsti tyrėjui</button>
+        <button class="btn btn-ghost" onclick="location.reload()">↩ Naujas protokolas</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ── STATE ──
+let step = 1;
+let sessStart = Date.now();
+let recSecs = 0;
+let recInterval = null;
+let alertCount = 0;
+let lineIdx = 0;
+let isTyping = false;
+
+// gaze
+const ZONES = ['gz-1','gz-2','gz-3','gz-4'];
+const GAZE_MS = 2000;
+let gazeDone = {}, gazeTimers = {}, gazeActive = null;
+ZONES.forEach(z => { gazeDone[z] = false; gazeTimers[z] = null; });
+
+// verify
+let allGaze = false, timerStarted = false, timerDone = false, quizDone = false;
+const TIMER_MS = 14000;
+
+// ── SESSION CLOCK ──
+setInterval(() => {
+  const e = Math.floor((Date.now() - sessStart) / 1000);
+  const m = String(Math.floor(e/60)).padStart(2,'0');
+  const s = String(e%60).padStart(2,'0');
+  document.getElementById('sess-time').textContent = `${m}:${s}`;
+}, 1000);
+
+// ── DATE HELPERS ──
+function nowStr() {
+  const n = new Date();
+  const p = v => String(v).padStart(2,'0');
+  return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}`;
+}
+document.getElementById('inp-dt').value = nowStr();
+
+// ── BPK MAP ──
+const BPK = {
+  sulaikymas: '⚖️ BPK §140 — Sulaikymas',
+  krata:      '⚖️ BPK §145 — Kratė',
+  apklausa:   '⚖️ BPK §183 — Apklausa',
+  patikrinimas:'⚖️ BPK §208 — Patikrinimas vietoje'
+};
+function updateBPK() {
+  const v = document.getElementById('proc-type').value;
+  document.getElementById('bpk-chip').textContent = BPK[v] || '';
+}
+
+// ── PERSON LOOKUP ──
+let lookupTimer = null;
+function personLookup(el) {
+  clearTimeout(lookupTimer);
+  const res = document.getElementById('person-result');
+  if (el.value.length < 5) { res.style.display = 'none'; return; }
+  lookupTimer = setTimeout(() => {
+    res.style.display = 'block';
+    document.getElementById('person-txt').textContent =
+      'Jonas Petrauskas, gim. 1990-03-12 — rasta Policijos IS';
+  }, 900);
+}
+
+// ── STEP NAV ──
+function goTo(n) {
+  document.getElementById(`panel-${step}`).classList.remove('s-active');
+  const oldNav = document.getElementById(`nav-${step}`);
+  oldNav.classList.remove('s-active');
+  if (n > step) {
+    oldNav.classList.add('s-done');
+    oldNav.querySelector('.step-num').textContent = '✓';
+  }
+  step = n;
+  const newPanel = document.getElementById(`panel-${n}`);
+  newPanel.classList.add('s-active');
+  const newNav = document.getElementById(`nav-${n}`);
+  newNav.classList.add('s-active');
+  newNav.classList.remove('s-done');
+  if (!newNav.classList.contains('s-done')) {
+    newNav.querySelector('.step-num').textContent = n;
+  }
+  newPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── LOGIN ──
+function doLogin() {
+  const btn = document.getElementById('bio-btn');
+  const icon = document.getElementById('bio-icon');
+  const txt = document.getElementById('bio-txt');
+  btn.classList.add('scanning');
+  icon.textContent = '⏳'; txt.textContent = 'Skenuojama biometrika...';
+  setTimeout(() => {
+    btn.classList.remove('scanning');
+    btn.classList.add('bio-ok');
+    icon.textContent = '✅'; txt.textContent = 'Tapatybė patvirtinta';
+    const name = document.getElementById('inp-name').value || 'A. Kazlauskas';
+    const badge = document.getElementById('inp-badge').value || 'LT-2847';
+    const card = document.getElementById('officer-card');
+    document.getElementById('o-name').textContent = `Ltn. ${name}`;
+    document.getElementById('o-badge').textContent = badge;
+    card.classList.add('visible');
+    setTimeout(() => goTo(2), 900);
+  }, 2000);
+}
+
+// ── START RECORDING ──
+function startSession() {
+  goTo(3);
+  buildWaveform();
+  document.getElementById('doc-dt').textContent = nowStr();
+  document.getElementById('doc-time').textContent = nowStr();
+  recSecs = 0;
+  lineIdx = 0;
+  alertCount = 0;
+  document.getElementById('a-count').textContent = '0';
+  document.getElementById('alerts-body').innerHTML = '<div class="alert-empty"><div style="font-size:28px;margin-bottom:8px;">🎧</div>Sistema analizuoja kalbą realiu laiku...</div>';
+  document.getElementById('transcript-area').innerHTML = '';
+  recInterval = setInterval(() => {
+    recSecs++;
+    const m = String(Math.floor(recSecs/60)).padStart(2,'0');
+    const s = String(recSecs%60).padStart(2,'0');
+    document.getElementById('rec-timer').textContent = `${m}:${s}`;
+  }, 1000);
+  setTimeout(typeNextLine, 1000);
+}
+
+// ── WAVEFORM ──
+function buildWaveform() {
+  const wf = document.getElementById('waveform');
+  wf.innerHTML = '';
+  for (let i = 0; i < 46; i++) {
+    const b = document.createElement('div');
+    b.className = 'wave-bar';
+    const h = 6 + Math.random() * 30;
+    b.style.setProperty('--h', h + 'px');
+    b.style.setProperty('--dur', (0.45 + Math.random() * 0.55) + 's');
+    b.style.setProperty('--delay', (Math.random() * 0.7) + 's');
+    wf.appendChild(b);
+  }
+}
+
+// ── TRANSCRIPTION ──
+const LINES = [
+  { t: 'Sulaikymas įvykdytas 2025-05-14, 22 valanda 15 minučių.', flag: false },
+  { t: 'Sulaikytas asmuo: Jonas Petrauskas, gimęs 1990-03-12, asmens kodas 39003121234.', flag: false },
+  { t: 'Sulaikymo vieta: Vilnius, Gedimino prospektas 15.', flag: false },
+  { t: 'Sulaikymo pagrindas: įtarimas vykdant vagystę pagal BK 178 straipsnį.', flag: false },
+  {
+    t: 'Liudytojas Kazys Jonaitis teigė matęs sulaikytąjį laikant ginklą rankose.',
+    flag: true,
+    alert: { type: 'warning', title: '⚠️ Paminėtas ginklas', body: 'Liudytojas minėjo ginklą. Sistema automatiškai pridėjo faktą į sekcijos 3 projektą (§138 pareigojimas).' }
+  },
+  {
+    t: 'Sulaikytajam perskaitytos jo teisės pagal BPK 187 straipsnį.',
+    flag: false,
+    alert: { type: 'info', title: 'ℹ️ Teisės fiksuotos', body: 'BPK §187 teisių perskaitymas automatiškai pažymėtas 22:18. Metaduomenys priskirti pareigūnui LT-2847.' }
+  },
+  {
+    t: 'Sulaikytasis atsisakė duoti parodymus.',
+    flag: false,
+    alert: { type: 'action', title: '📋 Atsisakymas liudyti', body: 'Pagal BPK §186 – atsisakymas automatiškai įtrauktas į protokolą. Papildomos formos nereikia.' }
+  },
+  { t: 'Sulaikytasis patalpintas į laikino sulaikymo izoliatorių. Protokolas baigiamas.', flag: false },
+];
+
+function typeNextLine() {
+  if (lineIdx >= LINES.length) {
+    document.getElementById('stop-btn').disabled = false;
+    document.getElementById('rec-hint').textContent = 'Įrašymas baigtas ✓';
+    return;
+  }
+  const data = LINES[lineIdx];
+  const area = document.getElementById('transcript-area');
+  const div = document.createElement('div');
+  div.className = 't-line' + (data.flag ? ' flagged' : '');
+  area.appendChild(div);
+
+  const cursor = document.createElement('span');
+  cursor.className = 't-cursor';
+  div.appendChild(cursor);
+
+  let ci = 0;
+  function typeChar() {
+    if (ci < data.t.length) {
+      div.insertBefore(document.createTextNode(data.t[ci]), cursor);
+      ci++;
+      document.getElementById('rec-body').scrollTop = 9999;
+      setTimeout(typeChar, 22 + Math.random() * 18);
+    } else {
+      div.removeChild(cursor);
+      if (data.alert) setTimeout(() => addAlert(data.alert), 450);
+      if (lineIdx >= 4) document.getElementById('stop-btn').disabled = false;
+      lineIdx++;
+      setTimeout(typeNextLine, 680);
+    }
+  }
+  typeChar();
+}
+
+function addAlert(a) {
+  const body = document.getElementById('alerts-body');
+  if (alertCount === 0) body.innerHTML = '';
+  alertCount++;
+  document.getElementById('a-count').textContent = alertCount;
+  const d = document.createElement('div');
+  d.className = `ai-alert ${a.type}`;
+  d.innerHTML = `<div class="ai-alert-title">${a.title}</div><div>${a.body}</div><span class="ai-action-btn">Patvirtinti →</span>`;
+  body.appendChild(d);
+  body.scrollTop = 9999;
+}
+
+function stopRecording() {
+  clearInterval(recInterval);
+  goTo(4);
+}
+
+// ── GAZE TRACKING ──
+function gazeIn(id) {
+  if (gazeDone[id]) return;
+  gazeActive = id;
+  const startT = Date.now();
+  const bar = document.getElementById(`gbar-${id}`);
+  gazeTimers[id] = setInterval(() => {
+    if (gazeActive !== id) { clearInterval(gazeTimers[id]); return; }
+    const pct = Math.min(((Date.now() - startT) / GAZE_MS) * 100, 100);
+    bar.style.width = pct + '%';
+    if (pct >= 100) {
+      clearInterval(gazeTimers[id]);
+      gazeDone[id] = true;
+      document.getElementById(id).classList.add('gz-done');
+      updateGazeOverall();
+    }
+  }, 50);
+}
+
+function gazeOut(id) {
+  if (gazeActive === id) gazeActive = null;
+  if (!gazeDone[id]) clearInterval(gazeTimers[id]);
+}
+
+function updateGazeOverall() {
+  const done = ZONES.filter(z => gazeDone[z]).length;
+  const pct = (done / ZONES.length) * 100;
+  document.getElementById('gz-overall').style.width = pct + '%';
+  document.getElementById('gz-count-txt').textContent = `${done} / ${ZONES.length} sekcijų`;
+  if (done === ZONES.length) {
+    allGaze = true;
+    document.getElementById('vcrd-a').classList.remove('v-active');
+    document.getElementById('vcrd-a').classList.add('v-done');
+    document.getElementById('vcrd-b').classList.remove('v-locked');
+    document.getElementById('vcrd-b').classList.add('v-active');
+    startTimer();
+  }
+}
+
+// ── VERIFY TIMER ──
+function startTimer() {
+  if (timerStarted) return;
+  timerStarted = true;
+  const start = Date.now();
+  const iv = setInterval(() => {
+    const elapsed = Date.now() - start;
+    const pct = Math.min((elapsed / TIMER_MS) * 100, 100);
+    document.getElementById('t-bar').style.width = pct + '%';
+    const rem = Math.max(0, Math.ceil((TIMER_MS - elapsed) / 1000));
+    document.getElementById('t-countdown').textContent = rem + 's';
+    if (pct >= 100) {
+      clearInterval(iv);
+      timerDone = true;
+      document.getElementById('vcrd-b').classList.remove('v-active');
+      document.getElementById('vcrd-b').classList.add('v-done');
+      document.getElementById('vcrd-c').classList.remove('v-locked');
+      document.getElementById('vcrd-c').classList.add('v-active');
+    }
+  }, 100);
+}
+
+// ── QUIZ ──
+function checkQ(el, correct) {
+  if (quizDone) return;
+  document.querySelectorAll('.qopt').forEach(o => o.style.pointerEvents = 'none');
+  if (correct) {
+    el.classList.add('q-correct');
+    quizDone = true;
+    document.getElementById('vcrd-c').classList.remove('v-active');
+    document.getElementById('vcrd-c').classList.add('v-done');
+    const btn = document.getElementById('sign-btn');
+    btn.classList.add('s-ready');
+    btn.textContent = '🖊️ Pasirašyti ir užantspauduoti';
+  } else {
+    el.classList.add('q-wrong');
+    setTimeout(() => {
+      el.classList.remove('q-wrong');
+      document.querySelectorAll('.qopt').forEach(o => o.style.pointerEvents = 'auto');
+    }, 1100);
+  }
+}
+
+// ── SIGN ──
+function doSign() {
+  if (!quizDone) return;
+  const btn = document.getElementById('sign-btn');
+  btn.textContent = '⏳ Siunčiama į blockchain...';
+  btn.classList.remove('s-ready');
+  btn.disabled = true;
+  setTimeout(() => {
+    goTo(5);
+    const hash = Array.from({length:64}, () => '0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+    document.getElementById('final-hash').textContent = hash;
+    const m = String(Math.floor(recSecs/60)).padStart(2,'0');
+    const s = String(recSecs%60).padStart(2,'0');
+    document.getElementById('final-dur').textContent = `${m}:${s}`;
+  }, 1800);
+}
+</script>
+</body>
+</html>

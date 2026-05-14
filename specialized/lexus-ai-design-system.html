@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEXUS AI — Design System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ── Brand Tokens ── */
+    --cream:       #FAF8F4;
+    --white:       #FFFFFF;
+    --navy:        #0F2645;
+    --navy-mid:    #1A3A6B;
+    --navy-light:  #2C5282;
+    --gold:        #C9963A;
+    --gold-light:  #E8B860;
+    --steel:       #4A6FA5;
+    --steel-light: #7BA3D4;
+    --mint:        #E8F4F0;
+    --mint-dark:   #2D8B6F;
+    --red:         #C53030;
+    --amber:       #FFF3E0;
+    /* ── Semantic ── */
+    --text-primary:   #0F2645;
+    --text-secondary: #4A5568;
+    --text-muted:     #718096;
+    --border:         #E2E8F0;
+    /* ── Shadows ── */
+    --shadow-sm: 0 2px 8px rgba(15,38,69,0.08);
+    --shadow-md: 0 8px 32px rgba(15,38,69,0.12);
+    --shadow-lg: 0 24px 64px rgba(15,38,69,0.16);
+    /* ── Radius ── */
+    --r-sm: 4px;
+    --r-md: 8px;
+    --r-lg: 14px;
+    --r-xl: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-primary); display: flex; }
+
+  /* ── SIDEBAR NAV ── */
+  .ds-nav {
+    width: 220px; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+    background: var(--navy); overflow-y: auto; padding: 24px 0;
+  }
+  .ds-nav-logo {
+    padding: 0 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 16px;
+  }
+  .ds-logo-mark {
+    width: 32px; height: 32px; background: var(--gold); border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-weight: 900; font-size: 16px; color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .ds-logo-name { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: white; }
+  .ds-logo-sub  { font-family: 'DM Mono', monospace; font-size: 9px; color: rgba(255,255,255,0.3); letter-spacing: 0.12em; margin-top: 2px; }
+
+  .nav-section { padding: 0 14px; margin-bottom: 4px; }
+  .nav-section-label { font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: 0.2em; color: rgba(255,255,255,0.25); padding: 12px 6px 6px; text-transform: uppercase; }
+  .nav-link {
+    display: block; padding: 7px 8px; border-radius: 6px;
+    font-size: 12px; color: rgba(255,255,255,0.5); text-decoration: none;
+    transition: all 0.2s; margin-bottom: 1px; font-weight: 500;
+  }
+  .nav-link:hover { background: rgba(255,255,255,0.07); color: white; }
+  .nav-link.active { background: rgba(255,255,255,0.1); color: white; }
+
+  /* ── MAIN CONTENT ── */
+  .ds-content { flex: 1; padding: 56px 64px; max-width: 960px; }
+
+  /* ── SECTION ── */
+  .ds-section { margin-bottom: 72px; }
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-weight: 500;
+  }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .section-desc { font-size: 15px; color: var(--text-secondary); font-weight: 300; line-height: 1.65; max-width: 600px; margin-bottom: 36px; }
+  .section-divider { height: 1px; background: var(--border); margin: 36px 0; }
+
+  /* ── COMPONENT HEADER ── */
+  .comp-label {
+    font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; margin-top: 28px;
+  }
+
+  /* ── SWATCH GRID ── */
+  .swatch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .swatch-wide { grid-template-columns: repeat(4, 1fr); }
+  .swatch {
+    border-radius: var(--r-md); overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.06); box-shadow: var(--shadow-sm);
+  }
+  .swatch-color { height: 64px; }
+  .swatch-meta { padding: 10px 12px; background: white; }
+  .swatch-name { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+  .swatch-hex  { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted); }
+  .swatch-use  { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text-muted); margin-top: 3px; letter-spacing: 0.05em; }
+
+  /* ── TYPE SPECIMENS ── */
+  .type-row { display: flex; align-items: baseline; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+  .type-row:last-child { border-bottom: none; }
+  .type-meta { width: 140px; flex-shrink: 0; }
+  .type-tag  { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.12em; color: var(--text-muted); }
+  .type-spec { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--border); margin-top: 2px; }
+  .type-sample { flex: 1; }
+
+  /* ── SHADOW SAMPLES ── */
+  .shadow-row { display: flex; gap: 24px; }
+  .shadow-box { width: 140px; height: 90px; background: white; border-radius: var(--r-lg); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; }
+  .shadow-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text-muted); letter-spacing: 0.1em; }
+
+  /* ── BUTTON DEMOS ── */
+  .component-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    padding: 12px 24px; border-radius: var(--r-md);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.22s; letter-spacing: 0.01em;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: var(--navy-mid); transform: translateY(-1px); }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,150,58,0.35); }
+  .btn-ghost { background: transparent; color: var(--text-secondary); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+  .btn-sm { padding: 8px 16px; font-size: 12px; }
+  .btn-lg { padding: 15px 32px; font-size: 16px; }
+
+  /* ── TAGS / BADGES ── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.18em;
+    text-transform: uppercase; padding: 5px 12px; border-radius: var(--r-sm);
+    font-weight: 500; border: 1px solid;
+  }
+  .tag-gold   { background: rgba(201,150,58,0.1); color: var(--gold); border-color: rgba(201,150,58,0.28); }
+  .tag-navy   { background: rgba(15,38,69,0.07); color: var(--navy); border-color: rgba(15,38,69,0.14); }
+  .tag-mint   { background: rgba(45,139,111,0.08); color: var(--mint-dark); border-color: rgba(45,139,111,0.2); }
+  .tag-red    { background: rgba(197,48,48,0.07); color: var(--red); border-color: rgba(197,48,48,0.18); }
+  .tag-white  { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); border-color: rgba(255,255,255,0.2); }
+  .tag-steel  { background: rgba(74,111,165,0.08); color: var(--steel); border-color: rgba(74,111,165,0.2); }
+
+  /* ── RISK BADGES ── */
+  .rbadge {
+    display: inline-block; padding: 3px 10px; border-radius: var(--r-sm);
+    font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+  }
+  .rb-high { background: rgba(197,48,48,0.1); color: var(--red); }
+  .rb-med  { background: rgba(201,150,58,0.12); color: var(--gold); }
+  .rb-low  { background: rgba(45,139,111,0.1); color: var(--mint-dark); }
+
+  /* ── STATUS INDICATORS ── */
+  .status-indicator { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-family: 'DM Mono', monospace; padding: 6px 12px; border-radius: var(--r-md); }
+  .si-online  { background: rgba(45,139,111,0.08); color: var(--mint-dark); border: 1px solid rgba(45,139,111,0.2); }
+  .si-rec     { background: rgba(197,48,48,0.07); color: var(--red); border: 1px solid rgba(197,48,48,0.18); }
+  .si-pending { background: rgba(201,150,58,0.08); color: var(--gold); border: 1px solid rgba(201,150,58,0.24); }
+  .si-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .si-dot.pulse-green { background: #6BCB77; animation: pg 2s infinite; }
+  .si-dot.pulse-red   { background: var(--red); animation: blink-dot 1s ease-in-out infinite; }
+  .si-dot.pulse-gold  { background: var(--gold); animation: pg 1.5s infinite; }
+  @keyframes pg { 0%,100%{box-shadow:0 0 0 0 rgba(107,203,119,0.5);} 50%{box-shadow:0 0 0 5px rgba(107,203,119,0);} }
+  @keyframes blink-dot { 0%,100%{opacity:1;} 50%{opacity:0.15;} }
+
+  /* ── CARDS ── */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card-2col { grid-template-columns: repeat(2, 1fr); }
+  .dcard {
+    background: white; border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 24px; box-shadow: var(--shadow-sm); transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .dcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .dcard-navy { background: var(--navy); border-color: var(--navy-mid); }
+  .dcard-navy .dcard-title { color: white; }
+  .dcard-navy .dcard-body  { color: rgba(255,255,255,0.6); }
+  .dcard-navy .dcard-icon  { background: rgba(255,255,255,0.1); color: var(--gold-light); }
+  .dcard-top-gold  { border-top: 3px solid var(--gold); }
+  .dcard-top-navy  { border-top: 3px solid var(--navy); }
+  .dcard-top-mint  { border-top: 3px solid var(--mint-dark); }
+  .dcard-top-red   { border-top: 3px solid var(--red); }
+  .dcard-icon { width: 40px; height: 40px; background: var(--cream); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px; }
+  .dcard-title { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .dcard-body  { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ── FORM ELEMENTS ── */
+  .form-demo { max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+  .fgroup {}
+  .flabel { display: block; font-family: 'DM Mono', monospace; font-size: 9.5px; letter-spacing: 0.18em; color: var(--text-muted); margin-bottom: 6px; }
+  .finput {
+    width: 100%; padding: 11px 14px; background: white; border: 1.5px solid var(--border);
+    border-radius: var(--r-md); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--text-primary); outline: none; transition: border-color 0.2s;
+  }
+  .finput:focus { border-color: var(--navy-light); box-shadow: 0 0 0 3px rgba(44,82,130,0.1); }
+  .finput.fi-error { border-color: var(--red); }
+  .finput.fi-ok    { border-color: var(--mint-dark); }
+  .fselect {
+    width: 100%; padding: 11px 14px; background: white; border: 1.5px solid var(--border);
+    border-radius: var(--r-md); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--text-primary); outline: none; cursor: pointer;
+  }
+  .fhint { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+  .fhint.err { color: var(--red); }
+  .fhint.ok  { color: var(--mint-dark); }
+
+  /* ── PROGRESS BARS ── */
+  .pbar-demo { display: flex; flex-direction: column; gap: 14px; }
+  .pbar-row { }
+  .pbar-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted); margin-bottom: 5px; }
+  .pbar-bg { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .pbar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+  .pf-navy { background: var(--navy-light); }
+  .pf-gold { background: var(--gold); }
+  .pf-mint { background: var(--mint-dark); }
+  .pf-red  { background: var(--red); }
+  .pf-grad { background: linear-gradient(90deg, var(--navy-light), var(--steel-light)); }
+  .pbar-bg.tall { height: 10px; }
+
+  /* ── ALERTS / INFO BOXES ── */
+  .ibox { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); font-size: 13px; border: 1px solid; margin-bottom: 10px; }
+  .ib-gold  { background: rgba(201,150,58,0.07); border-color: rgba(201,150,58,0.24); color: #7B5E1F; }
+  .ib-navy  { background: rgba(15,38,69,0.05); border-color: rgba(15,38,69,0.12); color: var(--text-secondary); }
+  .ib-mint  { background: rgba(45,139,111,0.07); border-color: rgba(45,139,111,0.2); color: var(--mint-dark); }
+  .ib-red   { background: rgba(197,48,48,0.06); border-color: rgba(197,48,48,0.18); color: var(--red); }
+  .ibox-title { font-weight: 600; margin-bottom: 2px; }
+
+  /* ── CHIPS ── */
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+    border-radius: var(--r-md); font-size: 12.5px; font-weight: 500;
+    border: 1px solid var(--border); background: white; color: var(--text-primary);
+  }
+  .chip-icon { font-size: 15px; }
+  .chip-dark { background: var(--navy); color: white; border-color: var(--navy-mid); }
+  .chip-gold { background: rgba(201,150,58,0.08); color: var(--gold); border-color: rgba(201,150,58,0.24); }
+  .chip-mint { background: rgba(45,139,111,0.07); color: var(--mint-dark); border-color: rgba(45,139,111,0.2); }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 36px; }
+  .timeline::before { content:''; position:absolute; left:10px; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg,var(--gold),var(--steel-light)); }
+  .tl-item { position: relative; margin-bottom: 24px; }
+  .tl-dot { position: absolute; left:-31px; top:4px; width:11px; height:11px; border-radius:50%; border:2px solid white; box-shadow:0 0 0 2px var(--navy); background:var(--navy); }
+  .tl-item.tl-done    .tl-dot { background:var(--mint-dark); box-shadow:0 0 0 2px var(--mint-dark); }
+  .tl-item.tl-current .tl-dot { background:var(--gold); box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(201,150,58,0.4); animation:glow 1.5s infinite; }
+  @keyframes glow { 0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(201,150,58,0.35);} 50%{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(201,150,58,0.65);} }
+  .tl-phase { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.15em; color:var(--text-muted); margin-bottom:3px; }
+  .tl-title { font-size:14px; font-weight:600; color:var(--navy); margin-bottom:3px; }
+  .tl-desc  { font-size:12.5px; color:var(--text-secondary); line-height:1.5; }
+
+  /* ── STAT ROW ── */
+  .stat-row { display: flex; gap: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .stat-num { font-family:'Playfair Display',serif; font-size:32px; font-weight:700; color:var(--navy); line-height:1; }
+  .stat-lbl { font-family:'DM Mono',monospace; font-size:10px; color:var(--text-muted); letter-spacing:0.1em; margin-top:3px; }
+
+  /* ── FORMULA BOX ── */
+  .formula-box { background: var(--navy); border-radius: var(--r-lg); padding: 20px 24px; display: flex; align-items: center; gap: 14px; }
+  .f-label { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.18em; color:rgba(255,255,255,0.35); margin-bottom:5px; }
+  .f-text  { font-family:'DM Mono',monospace; font-size:16px; color:var(--gold-light); letter-spacing:0.05em; }
+
+  /* ── MOCK UI PREVIEW ── */
+  .mock-ui { background:white; border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--shadow-lg); overflow:hidden; max-width:400px; }
+  .mock-hdr { background:var(--navy); padding:12px 16px; display:flex; align-items:center; gap:8px; }
+  .m-dots { display:flex; gap:5px; }
+  .m-dot { width:9px; height:9px; border-radius:50%; }
+  .m-dot-r{background:#FF6B6B;} .m-dot-y{background:#FFD93D;} .m-dot-g{background:#6BCB77;}
+  .m-title { flex:1; text-align:center; font-family:'DM Mono',monospace; font-size:10px; color:rgba(255,255,255,0.45); letter-spacing:0.08em; }
+  .mock-body { padding:16px; }
+  .m-field { background:var(--cream); border:1px solid var(--border); border-radius:6px; padding:8px 11px; margin-bottom:7px; display:flex; justify-content:space-between; }
+  .m-field-label { font-family:'DM Mono',monospace; font-size:9px; color:var(--text-muted); letter-spacing:0.1em; }
+  .m-field-val   { font-size:11px; color:var(--text-primary); font-weight:500; }
+  .m-status { display:flex; align-items:center; gap:7px; padding:8px 11px; background:rgba(45,139,111,0.07); border:1px solid rgba(45,139,111,0.2); border-radius:6px; font-family:'DM Mono',monospace; font-size:10px; color:var(--mint-dark); margin-bottom:10px; }
+  .m-status-dot { width:6px; height:6px; border-radius:50%; background:var(--mint-dark); animation:pg 2s infinite; }
+
+  /* ── GAZE ZONE PREVIEW ── */
+  .gz-preview { padding:12px 14px; border:1.5px dashed var(--border); border-radius:var(--r-md); position:relative; margin-bottom:8px; }
+  .gz-preview:hover { border-color:var(--gold); background:rgba(201,150,58,0.03); cursor:crosshair; }
+  .gz-preview.gz-done { border:1.5px solid var(--mint-dark); background:rgba(45,139,111,0.04); }
+  .gz-lbl { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.14em; color:var(--text-muted); margin-bottom:4px; }
+  .gz-done .gz-lbl { color:var(--mint-dark); }
+  .gz-txt { font-size:12px; color:var(--text-primary); line-height:1.5; }
+  .gz-bar-wrap { height:2px; background:var(--border); border-radius:1px; margin-top:6px; }
+  .gz-bar-fill { height:100%; border-radius:1px; }
+  .gz-tick { position:absolute; top:8px; right:10px; font-size:12px; }
+
+  /* ── PHASE BLOCKS ── */
+  .phase-grid { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--shadow-md); }
+  .phase-block { padding:24px 20px; background:white; border-right:1px solid var(--border); }
+  .phase-block:last-child { border-right:none; }
+  .phase-block.ph-active { background:var(--navy); }
+  .ph-num { font-family:'Playfair Display',serif; font-size:40px; font-weight:900; color:var(--border); line-height:1; margin-bottom:10px; }
+  .ph-active .ph-num { color:var(--gold-light); }
+  .ph-tag { display:inline-block; font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.15em; background:var(--cream); color:var(--text-muted); padding:3px 8px; border-radius:4px; margin-bottom:8px; }
+  .ph-active .ph-tag { background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.6); }
+  .ph-title { font-size:14px; font-weight:600; color:var(--navy); margin-bottom:5px; }
+  .ph-active .ph-title { color:white; }
+  .ph-desc { font-size:12px; color:var(--text-secondary); line-height:1.55; }
+  .ph-active .ph-desc { color:rgba(255,255,255,0.6); }
+
+  /* ── SPACING ── */
+  .space-grid { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; }
+  .space-item { text-align:center; }
+  .space-box { background:rgba(201,150,58,0.15); border-radius:4px; margin:0 auto 6px; }
+  .space-val { font-family:'DM Mono',monospace; font-size:10px; color:var(--text-muted); }
+
+  /* ── RADIUS SAMPLES ── */
+  .radius-row { display:flex; gap:20px; flex-wrap:wrap; }
+  .radius-box { width:80px; height:80px; background:var(--navy); display:flex; align-items:center; justify-content:center; }
+  .r-label { font-family:'DM Mono',monospace; font-size:10px; color:var(--text-muted); margin-top:8px; text-align:center; }
+
+  /* ── UTILITY ── */
+  .hr { height:1px; background:var(--border); margin:32px 0; }
+  .mono { font-family:'DM Mono',monospace; }
+  .spec-pill {
+    display:inline-block; padding:2px 8px; background:var(--cream);
+    border:1px solid var(--border); border-radius:4px;
+    font-family:'DM Mono',monospace; font-size:9px; color:var(--text-muted); margin:2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav class="ds-nav">
+  <div class="ds-nav-logo">
+    <div class="ds-logo-mark">L</div>
+    <div class="ds-logo-name">LEXUS AI</div>
+    <div class="ds-logo-sub">DESIGN SYSTEM</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Foundation</div>
+    <a class="nav-link active" href="#colors">Colors</a>
+    <a class="nav-link" href="#typography">Typography</a>
+    <a class="nav-link" href="#spacing">Spacing &amp; Radius</a>
+    <a class="nav-link" href="#shadows">Shadows</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Components</div>
+    <a class="nav-link" href="#buttons">Buttons</a>
+    <a class="nav-link" href="#tags">Tags &amp; Badges</a>
+    <a class="nav-link" href="#status">Status Indicators</a>
+    <a class="nav-link" href="#cards">Cards</a>
+    <a class="nav-link" href="#forms">Form Elements</a>
+    <a class="nav-link" href="#progress">Progress Bars</a>
+    <a class="nav-link" href="#alerts">Alerts</a>
+    <a class="nav-link" href="#chips">Chips</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Patterns</div>
+    <a class="nav-link" href="#timeline">Timeline</a>
+    <a class="nav-link" href="#phases">Phase Blocks</a>
+    <a class="nav-link" href="#stats">Stat Row</a>
+    <a class="nav-link" href="#gaze">Gaze Zones</a>
+    <a class="nav-link" href="#mockui">Mock UI</a>
+    <a class="nav-link" href="#formula">Formula Box</a>
+  </div>
+</nav>
+
+<!-- ── CONTENT ── -->
+<main class="ds-content">
+
+  <!-- INTRO -->
+  <div style="margin-bottom:56px;">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--gold);margin-bottom:8px;">LEXUS AI</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:44px;font-weight:900;color:var(--navy);line-height:1.05;margin-bottom:12px;">Design System<br><span style="color:var(--gold);">v0.1</span></h1>
+    <p style="font-size:16px;color:var(--text-secondary);font-weight:300;line-height:1.65;max-width:560px;">Vizualinė kalba teisėsaugos DI platformai. Visi komponentai, spalvos ir šrifto stiliai vienoje vietoje — konsistentiškai naudoti visur.</p>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
+      <span class="spec-pill">Playfair Display</span>
+      <span class="spec-pill">DM Sans</span>
+      <span class="spec-pill">DM Mono</span>
+      <span class="spec-pill">CSS Custom Properties</span>
+      <span class="spec-pill">Vanilla JS</span>
+    </div>
+  </div>
+
+  <!-- ══ COLORS ══ -->
+  <section class="ds-section" id="colors">
+    <div class="section-eyebrow">Foundation</div>
+    <h2 class="section-title">Colors</h2>
+    <p class="section-desc">Penkios pagrindinės spalvų grupės su semantiniais CSS kintamaisiais. Tamsi mėlynė dominuoja UI struktūroje, auksas ženklina svarbiausius veiksmus.</p>
+
+    <div class="comp-label">BRAND PALETTE</div>
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:#0F2645;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Navy</div><div class="swatch-hex">--navy · #0F2645</div><div class="swatch-use">Sidebar, text, nav</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#1A3A6B;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Navy Mid</div><div class="swatch-hex">--navy-mid · #1A3A6B</div><div class="swatch-use">Hover state</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#2C5282;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Navy Light</div><div class="swatch-hex">--navy-light · #2C5282</div><div class="swatch-use">Progress, gradients</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#C9963A;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Gold</div><div class="swatch-hex">--gold · #C9963A</div><div class="swatch-use">CTA, accents, active</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#E8B860;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Gold Light</div><div class="swatch-hex">--gold-light · #E8B860</div><div class="swatch-use">Hover gold, on-dark text</div></div>
+      </div>
+    </div>
+    <div class="swatch-grid" style="margin-top:14px;">
+      <div class="swatch">
+        <div class="swatch-color" style="background:#2D8B6F;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Mint Dark</div><div class="swatch-hex">--mint-dark · #2D8B6F</div><div class="swatch-use">Success, done states</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#C53030;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Red Alert</div><div class="swatch-hex">--red · #C53030</div><div class="swatch-use">Error, recording, high risk</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#4A6FA5;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Steel</div><div class="swatch-hex">--steel · #4A6FA5</div><div class="swatch-use">Mid-tone accents</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#FAF8F4;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Cream</div><div class="swatch-hex">--cream · #FAF8F4</div><div class="swatch-use">Page BG, card fill</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#E2E8F0;border:1px solid #ddd;"></div>
+        <div class="swatch-meta"><div class="swatch-name">Border</div><div class="swatch-hex">--border · #E2E8F0</div><div class="swatch-use">Dividers, outlines</div></div>
+      </div>
+    </div>
+
+    <div class="comp-label" style="margin-top:28px;">SEMANTIC TEXT</div>
+    <div style="display:flex;gap:32px;flex-wrap:wrap;">
+      <div><div style="font-size:15px;font-weight:600;color:#0F2645;">Text Primary</div><div class="swatch-hex" style="margin-top:3px;">#0F2645</div></div>
+      <div><div style="font-size:15px;color:#4A5568;">Text Secondary</div><div class="swatch-hex" style="margin-top:3px;">#4A5568</div></div>
+      <div><div style="font-size:15px;color:#718096;">Text Muted</div><div class="swatch-hex" style="margin-top:3px;">#718096</div></div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ TYPOGRAPHY ══ -->
+  <section class="ds-section" id="typography">
+    <div class="section-eyebrow">Foundation</div>
+    <h2 class="section-title">Typography</h2>
+    <p class="section-desc">Trijų šriftų sistema: Playfair Display pavadinimams, DM Sans kūnui, DM Mono kodui ir žymėjimams.</p>
+
+    <div class="comp-label">TYPE SCALE</div>
+    <div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-tag">Hero Title</div><div class="type-spec">Playfair · 88px · 900</div></div>
+        <div class="type-sample" style="font-family:'Playfair Display',serif;font-size:52px;font-weight:900;color:var(--navy);line-height:1;">LEXUS AI</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-tag">Slide Title</div><div class="type-spec">Playfair · 48px · 700</div></div>
+        <div class="type-sample" style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--navy);">Trijų fazių ciklas</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-tag">Panel Title</div><div class="type-spec">Playfair · 38px · 700</div></div>
+        <div class="type-sample" style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--navy);">Verifikacijos sistema</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-tag">Card Title</div><div class="type-spec">DM Sans · 16px · 600</div></div>
+        <div class="type-sample" style="font-size:16px;font-weight:600;color:var(--navy);">Akių fiksacijos monitoringas</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-tag">Body</div><div class="type-spec">DM Sans · 15px · 300</div></div>
+        <div class="type-sample" style="font-size:15px;font-weight:300;color:var(--text-secondary);line-height:1.65;">Pareigūnas kontroliuoja, DI automatizuoja. Sistema niekada nepriima galutinių sprendimų savarankiškai.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-tag">Label / Tag</div><div class="type-spec">DM Mono · 10px · 500</div></div>
+        <div class="type-sample" style="font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);">TEISĖSAUGOS INOVACIJA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-tag">Mono Data</div><div class="type-spec">DM Mono · 12px · 400</div></div>
+        <div class="type-sample" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold-light);background:var(--navy);padding:6px 10px;border-radius:4px;display:inline-block;">a3f8e1d2c9b0...hash</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ SPACING & RADIUS ══ -->
+  <section class="ds-section" id="spacing">
+    <div class="section-eyebrow">Foundation</div>
+    <h2 class="section-title">Spacing &amp; Radius</h2>
+
+    <div class="comp-label">SPACING SCALE (px)</div>
+    <div class="space-grid">
+      <div class="space-item"><div class="space-box" style="width:4px;height:4px;"></div><div class="space-val">4</div></div>
+      <div class="space-item"><div class="space-box" style="width:8px;height:8px;"></div><div class="space-val">8</div></div>
+      <div class="space-item"><div class="space-box" style="width:12px;height:12px;"></div><div class="space-val">12</div></div>
+      <div class="space-item"><div class="space-box" style="width:16px;height:16px;"></div><div class="space-val">16</div></div>
+      <div class="space-item"><div class="space-box" style="width:20px;height:20px;"></div><div class="space-val">20</div></div>
+      <div class="space-item"><div class="space-box" style="width:24px;height:24px;"></div><div class="space-val">24</div></div>
+      <div class="space-item"><div class="space-box" style="width:32px;height:32px;"></div><div class="space-val">32</div></div>
+      <div class="space-item"><div class="space-box" style="width:40px;height:40px;"></div><div class="space-val">40</div></div>
+      <div class="space-item"><div class="space-box" style="width:48px;height:48px;"></div><div class="space-val">48</div></div>
+      <div class="space-item"><div class="space-box" style="width:64px;height:64px;"></div><div class="space-val">64</div></div>
+      <div class="space-item"><div class="space-box" style="width:80px;height:80px;"></div><div class="space-val">80</div></div>
+    </div>
+
+    <div class="comp-label">BORDER RADIUS</div>
+    <div class="radius-row">
+      <div><div class="radius-box" style="border-radius:4px;"></div><div class="r-label">--r-sm<br>4px · Tags</div></div>
+      <div><div class="radius-box" style="border-radius:8px;"></div><div class="r-label">--r-md<br>8px · Buttons</div></div>
+      <div><div class="radius-box" style="border-radius:14px;"></div><div class="r-label">--r-lg<br>14px · Cards</div></div>
+      <div><div class="radius-box" style="border-radius:20px;"></div><div class="r-label">--r-xl<br>20px · Modals</div></div>
+      <div><div class="radius-box" style="border-radius:50%;"></div><div class="r-label">50%<br>Dots, avatars</div></div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ SHADOWS ══ -->
+  <section class="ds-section" id="shadows">
+    <div class="section-eyebrow">Foundation</div>
+    <h2 class="section-title">Shadows</h2>
+    <div class="shadow-row">
+      <div>
+        <div class="shadow-box" style="box-shadow:0 2px 8px rgba(15,38,69,0.08);">
+          <div class="shadow-label">SM</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);margin-top:8px;text-align:center;">Cards, inputs</div>
+      </div>
+      <div>
+        <div class="shadow-box" style="box-shadow:0 8px 32px rgba(15,38,69,0.12);">
+          <div class="shadow-label">MD</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);margin-top:8px;text-align:center;">Hover, phase grid</div>
+      </div>
+      <div>
+        <div class="shadow-box" style="box-shadow:0 24px 64px rgba(15,38,69,0.16);">
+          <div class="shadow-label">LG</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);margin-top:8px;text-align:center;">Mock UI, modals</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ BUTTONS ══ -->
+  <section class="ds-section" id="buttons">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Buttons</h2>
+
+    <div class="comp-label">VARIANTS</div>
+    <div class="component-row">
+      <button class="btn btn-primary">Patvirtinti</button>
+      <button class="btn btn-gold">Pradėti Beta Pilotą</button>
+      <button class="btn btn-ghost">Parsisiųsti</button>
+      <button class="btn btn-danger">Atmesti</button>
+      <button class="btn btn-disabled" disabled>Užblokuota</button>
+    </div>
+
+    <div class="comp-label">SIZES</div>
+    <div class="component-row">
+      <button class="btn btn-primary btn-sm">Mažas</button>
+      <button class="btn btn-primary">Vidutinis</button>
+      <button class="btn btn-primary btn-lg">Didelis</button>
+    </div>
+
+    <div class="comp-label">WITH ICONS</div>
+    <div class="component-row">
+      <button class="btn btn-primary">⏺ Pradėti įrašymą</button>
+      <button class="btn btn-gold">🖊️ Pasirašyti</button>
+      <button class="btn btn-ghost">⬇ Atsisiųsti PDF</button>
+      <button class="btn btn-danger">🔴 Nutraukti</button>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ TAGS ══ -->
+  <section class="ds-section" id="tags">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Tags &amp; Badges</h2>
+
+    <div class="comp-label">CONTEXT TAGS</div>
+    <div class="component-row">
+      <span class="tag tag-gold">⚖️ &nbsp;TEISĖSAUGOS INOVACIJA</span>
+      <span class="tag tag-navy">📋 &nbsp;INCIDENTO PRADŽIA</span>
+      <span class="tag tag-mint">🔗 &nbsp;TECHNINĖ EKOSISTEMA</span>
+      <span class="tag tag-red">🔴 &nbsp;PROBLEMA</span>
+      <span class="tag tag-steel">⚙️ &nbsp;SISTEMA</span>
+    </div>
+
+    <div class="comp-label" style="margin-top:20px;">RISK BADGES</div>
+    <div class="component-row">
+      <span class="rbadge rb-high">AUKŠTAS</span>
+      <span class="rbadge rb-med">VIDUTINIS</span>
+      <span class="rbadge rb-low">ŽEMAS</span>
+    </div>
+
+    <div class="comp-label" style="margin-top:20px;">DARK SURFACE (on navy bg)</div>
+    <div class="component-row" style="background:var(--navy);padding:16px;border-radius:var(--r-lg);">
+      <span class="tag tag-white">✦ &nbsp;SPRENDIMAS</span>
+      <span class="tag tag-white">🗺️ &nbsp;TOLIMESNI ŽINGSNIAI</span>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ STATUS ══ -->
+  <section class="ds-section" id="status">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Status Indicators</h2>
+
+    <div class="comp-label">VARIANTS</div>
+    <div class="component-row">
+      <div class="status-indicator si-online"><div class="si-dot pulse-green"></div>SISTEMA AKTYVI</div>
+      <div class="status-indicator si-rec"><div class="si-dot pulse-red"></div>⏺ ĮRAŠOMA</div>
+      <div class="status-indicator si-pending"><div class="si-dot pulse-gold"></div>LAUKIAMA</div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ CARDS ══ -->
+  <section class="ds-section" id="cards">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Cards</h2>
+
+    <div class="comp-label">ACCENTED TOP BORDER</div>
+    <div class="card-grid">
+      <div class="dcard dcard-top-red">
+        <div class="dcard-icon">⏱️</div>
+        <div class="dcard-title">Laiko eikvojimas</div>
+        <div class="dcard-body">Iki 40% pamainos laiko – popierinis darbas, o ne lauko veikla.</div>
+      </div>
+      <div class="dcard dcard-top-gold">
+        <div class="dcard-icon">⚠️</div>
+        <div class="dcard-title">Žmogiškos klaidos</div>
+        <div class="dcard-body">Nuovargio sąlygomis praleidžiami teisiniškai svarbūs faktai.</div>
+      </div>
+      <div class="dcard dcard-top-mint">
+        <div class="dcard-icon">✅</div>
+        <div class="dcard-title">DI Parama</div>
+        <div class="dcard-body">Realaus laiko atitikties tikrinimas ir automatinis pildymas.</div>
+      </div>
+    </div>
+
+    <div class="comp-label" style="margin-top:20px;">NAVY CARD (dark surface)</div>
+    <div class="card-grid">
+      <div class="dcard dcard-navy">
+        <div class="dcard-icon">🔐</div>
+        <div class="dcard-title">Verifikacija</div>
+        <div class="dcard-body">Trijų sluoksnių patikra: akys, laikas, sąmoningumas.</div>
+      </div>
+      <div class="dcard dcard-top-navy">
+        <div class="dcard-icon">📋</div>
+        <div class="dcard-title">BPK Atitiktis</div>
+        <div class="dcard-body">Automatinis straipsnių priskyrimas pagal proceso tipą.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ FORMS ══ -->
+  <section class="ds-section" id="forms">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Form Elements</h2>
+
+    <div class="form-demo">
+      <div class="fgroup">
+        <label class="flabel">TEKSTINIS LAUKAS · NUMATYTASIS</label>
+        <input class="finput" type="text" placeholder="Pvz.: A. Kazlauskas">
+      </div>
+      <div class="fgroup">
+        <label class="flabel">TEKSTINIS LAUKAS · VALIDUOTA</label>
+        <input class="finput fi-ok" type="text" value="LT-2847">
+        <div class="fhint ok">✓ Tarnybinis numeris patvirtintas</div>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">TEKSTINIS LAUKAS · KLAIDA</label>
+        <input class="finput fi-error" type="text" value="???">
+        <div class="fhint err">✗ Neteisingas formatas</div>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">IŠSKLEIDŽIAMAS SĄRAŠAS</label>
+        <select class="fselect">
+          <option>Sulaikymas</option>
+          <option>Kratė</option>
+          <option>Apklausa</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">TIKTAI SKAITYMAS</label>
+        <input class="finput" type="text" value="2025-05-14 22:15" readonly style="background:#f7f7f7;cursor:default;">
+        <div class="fhint">Automatiškai užpildoma sistema</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ PROGRESS ══ -->
+  <section class="ds-section" id="progress">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Progress Bars</h2>
+
+    <div class="pbar-demo">
+      <div class="pbar-row">
+        <div class="pbar-meta"><span>Navy · Laiko barjeras</span><span>68%</span></div>
+        <div class="pbar-bg"><div class="pbar-fill pf-navy" style="width:68%;"></div></div>
+      </div>
+      <div class="pbar-row">
+        <div class="pbar-meta"><span>Gold · Skaitymo progresė</span><span>45%</span></div>
+        <div class="pbar-bg"><div class="pbar-fill pf-gold" style="width:45%;"></div></div>
+      </div>
+      <div class="pbar-row">
+        <div class="pbar-meta"><span>Mint · Sekcija įvykdyta</span><span>100%</span></div>
+        <div class="pbar-bg"><div class="pbar-fill pf-mint" style="width:100%;"></div></div>
+      </div>
+      <div class="pbar-row">
+        <div class="pbar-meta"><span>Red · Klaidos indikatorius</span><span>22%</span></div>
+        <div class="pbar-bg"><div class="pbar-fill pf-red" style="width:22%;"></div></div>
+      </div>
+      <div class="pbar-row">
+        <div class="pbar-meta"><span>Gradient · Dokumento užbaigimas</span><span>68%</span></div>
+        <div class="pbar-bg tall"><div class="pbar-fill pf-grad" style="width:68%;border-radius:3px;"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ ALERTS ══ -->
+  <section class="ds-section" id="alerts">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Alerts &amp; Info Boxes</h2>
+
+    <div style="max-width:520px;">
+      <div class="ibox ib-gold">
+        <span>⚠️</span>
+        <div><div class="ibox-title">Paminėtas ginklas</div>Liudytojas minėjo ginklą. Protokole neatsispindi. Papildykite arba patvirtinkite.</div>
+      </div>
+      <div class="ibox ib-mint">
+        <span>✓</span>
+        <div><div class="ibox-title">Asmuo identifikuotas</div>Jonas Petrauskas, gim. 1990-03-12 — rastas Policijos IS duomenų bazėje.</div>
+      </div>
+      <div class="ibox ib-navy">
+        <span>ℹ️</span>
+        <div><div class="ibox-title">Teisės fiksuotos</div>BPK §187 teisių perskaitymas užfiksuotas 22:18. Metaduomenys: LT-2847.</div>
+      </div>
+      <div class="ibox ib-red">
+        <span>🔴</span>
+        <div><div class="ibox-title">Aukšta rizika · BDAR</div>Biometriniai duomenys be teisinio pagrindo reikalauja DPO konsultacijos.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ CHIPS ══ -->
+  <section class="ds-section" id="chips">
+    <div class="section-eyebrow">Components</div>
+    <h2 class="section-title">Chips</h2>
+
+    <div class="component-row">
+      <div class="chip"><span class="chip-icon">🤖</span> Whisper v3</div>
+      <div class="chip"><span class="chip-icon">📹</span> Bodycam API</div>
+      <div class="chip"><span class="chip-icon">👓</span> Gaze API</div>
+      <div class="chip chip-dark"><span class="chip-icon">⛓️</span> Blockchain</div>
+      <div class="chip chip-gold"><span class="chip-icon">⚖️</span> BPK §140</div>
+      <div class="chip chip-mint"><span class="chip-icon">✓</span> Patvirtinta</div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ TIMELINE ══ -->
+  <section class="ds-section" id="timeline">
+    <div class="section-eyebrow">Patterns</div>
+    <h2 class="section-title">Timeline</h2>
+
+    <div style="max-width:480px;">
+      <div class="timeline">
+        <div class="tl-item tl-done">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">FAZĖ 0 · ATLIKTA</div>
+          <div class="tl-title">Koncepcija ir Dokumentacija</div>
+          <div class="tl-desc">Techninė specifikacija, procesų aprašymas, rizikų inventorizacija.</div>
+        </div>
+        <div class="tl-item tl-current">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">FAZĖ 1 · DABARTINĖ</div>
+          <div class="tl-title">Prototipo Kūrimas</div>
+          <div class="tl-desc">UI/UX maketas, STT integracijos testas, BPK šablonų duomenų bazė.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">FAZĖ 2 · 2025 Q3</div>
+          <div class="tl-title">Beta Pilotas</div>
+          <div class="tl-desc">5–10 pareigūnų bandymo grupė viename padalinyje.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-phase">FAZĖ 3 · 2026 Q1</div>
+          <div class="tl-title">Pilnas Diegimas</div>
+          <div class="tl-desc">BDAR auditas, valstybinių sistemų integracijos, skalė.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ PHASE BLOCKS ══ -->
+  <section class="ds-section" id="phases">
+    <div class="section-eyebrow">Patterns</div>
+    <h2 class="section-title">Phase Blocks</h2>
+
+    <div class="phase-grid">
+      <div class="phase-block">
+        <div class="ph-num">01</div>
+        <div class="ph-tag">INPUT</div>
+        <div class="ph-title">Konteksto fiksavimas</div>
+        <div class="ph-desc">Audio/video analizė, GPS metaduomenys, asmenų identifikacija.</div>
+      </div>
+      <div class="phase-block ph-active">
+        <div class="ph-num">02</div>
+        <div class="ph-tag">PROCESS</div>
+        <div class="ph-title">Protokolavimas</div>
+        <div class="ph-desc">BPK atitikties tikrinimas realiu laiku ir šablonų pritaikymas.</div>
+      </div>
+      <div class="phase-block">
+        <div class="ph-num">03</div>
+        <div class="ph-tag">VERIFY</div>
+        <div class="ph-title">Griežtoji verifikacija</div>
+        <div class="ph-desc">Akių sekimas, laiko barjeras, sąmoningumo testai, blockchain.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ STAT ROW ══ -->
+  <section class="ds-section" id="stats">
+    <div class="section-eyebrow">Patterns</div>
+    <h2 class="section-title">Stat Row</h2>
+
+    <div class="comp-label">LIGHT SURFACE</div>
+    <div class="stat-row">
+      <div><div class="stat-num">70%</div><div class="stat-lbl">MAŽIAU LAIKO</div></div>
+      <div><div class="stat-num">10ms</div><div class="stat-lbl">STEBĖJIMO TIKSLUMAS</div></div>
+      <div><div class="stat-num">100%</div><div class="stat-lbl">BPK ATITIKTIS</div></div>
+      <div><div class="stat-num">∞</div><div class="stat-lbl">AUDITO PĖDSAKAS</div></div>
+    </div>
+
+    <div class="comp-label" style="margin-top:24px;">DARK SURFACE</div>
+    <div style="background:var(--navy);padding:28px;border-radius:var(--r-lg);">
+      <div style="display:flex;gap:32px;padding-top:0;border-top:1px solid rgba(255,255,255,0.1);padding-top:24px;">
+        <div><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--gold-light);line-height:1;">3</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;margin-top:3px;">FAZĖS</div></div>
+        <div><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--gold-light);line-height:1;">LT</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;margin-top:3px;">JURISDIKCIJA</div></div>
+        <div><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--gold-light);line-height:1;">v0.1</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;margin-top:3px;">BETA</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ GAZE ZONES ══ -->
+  <section class="ds-section" id="gaze">
+    <div class="section-eyebrow">Patterns</div>
+    <h2 class="section-title">Gaze Zones</h2>
+    <p class="section-desc">Akių fiksacijos sekcijos verifikacijos ekrane. Pelės užvedimas imituoja Gaze API stebėjimą.</p>
+
+    <div style="max-width:480px;">
+      <div class="gz-preview">
+        <div class="gz-lbl">SEKCIJA 1 · PAREIGŪNO DUOMENYS · LAUKIAMA</div>
+        <div class="gz-txt">Ltn. A. Kazlauskas, tarnybinis Nr. LT-2847, Vilniaus APK.</div>
+        <div class="gz-bar-wrap"><div class="gz-bar-fill pf-gold" style="width:0%;height:2px;"></div></div>
+        <div class="gz-tick" style="display:none;"></div>
+      </div>
+      <div class="gz-preview gz-done">
+        <div class="gz-lbl">SEKCIJA 2 · SULAIKYTOJO DUOMENYS · PERSKAITYTAS</div>
+        <div class="gz-txt">Jonas Petrauskas, gim. 1990-03-12, asmens kodas 39003121234.</div>
+        <div class="gz-bar-wrap"><div class="gz-bar-fill pf-mint" style="width:100%;height:2px;"></div></div>
+        <div class="gz-tick">✅</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;margin-top:10px;letter-spacing:0.05em;">DASHED BORDER = laukiama · SOLID MINT BORDER = perskaitytas</p>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ MOCK UI ══ -->
+  <section class="ds-section" id="mockui">
+    <div class="section-eyebrow">Patterns</div>
+    <h2 class="section-title">Mock UI Component</h2>
+    <p class="section-desc">Naudojamas pristatymų hero sekcijoje sistemos demonstracijai.</p>
+
+    <div class="mock-ui">
+      <div class="mock-hdr">
+        <div class="m-dots">
+          <div class="m-dot m-dot-r"></div>
+          <div class="m-dot m-dot-y"></div>
+          <div class="m-dot m-dot-g"></div>
+        </div>
+        <div class="m-title">LEXUS AI · Protokolavimo sistema</div>
+      </div>
+      <div class="mock-body">
+        <div class="m-status">
+          <div class="m-status-dot"></div>
+          SISTEMA AKTYVI · Sulaikymas · 2025-05-14 · 22:15
+        </div>
+        <div class="m-field">
+          <span class="m-field-label">PAREIGŪNAS</span>
+          <span class="m-field-val">Ltn. A. Kazlauskas</span>
+        </div>
+        <div class="m-field">
+          <span class="m-field-label">PROCESO TIPAS</span>
+          <span class="m-field-val">Sulaikymas · BPK §140</span>
+        </div>
+        <div class="m-field">
+          <span class="m-field-label">ASMUO</span>
+          <span class="m-field-val">Identifikuojama... ██</span>
+        </div>
+        <div style="background:rgba(201,150,58,0.09);border:1px solid rgba(201,150,58,0.28);border-radius:7px;padding:9px 11px;margin-top:10px;display:flex;gap:7px;">
+          <span style="font-size:13px;">⚠️</span>
+          <span style="font-size:11px;color:#7B5E1F;line-height:1.5;">Liudytojas minėjo ginklą. Protokole neatsispindi. Papildykite arba patvirtinkite.</span>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:4px;font-family:'DM Mono',monospace;"><span>Dokumento užbaigimas</span><span>68%</span></div>
+          <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;"><div style="height:4px;background:linear-gradient(90deg,var(--navy-light),var(--steel-light));width:68%;border-radius:2px;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <!-- ══ FORMULA BOX ══ -->
+  <section class="ds-section" id="formula">
+    <div class="section-eyebrow">Patterns</div>
+    <h2 class="section-title">Formula Box</h2>
+    <p class="section-desc">Naudojamas matematinėms formulėms ir algoritmų aprašymams verifikacijos ekrane.</p>
+
+    <div style="max-width:480px;">
+      <div class="formula-box">
+        <div>
+          <div class="f-label">MINIMALAUS LAIKO FORMULĖ</div>
+          <div class="f-text">T_min = (žodžiai / 180) × 0.85</div>
+        </div>
+      </div>
+      <div class="formula-box" style="margin-top:12px;">
+        <div>
+          <div class="f-label">BLOCKCHAIN HASH</div>
+          <div class="f-text" style="font-size:12px;word-break:break-all;">SHA-256(doc_id + timestamp + officer_id)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div style="margin-top:64px;padding-top:32px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--navy);">LEXUS AI Design System</div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);margin-top:3px;letter-spacing:0.1em;">v0.1 · 2025 · „DI padeda — žmogus patvirtina."</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="spec-pill">Colors: 10</span>
+      <span class="spec-pill">Components: 14</span>
+      <span class="spec-pill">Patterns: 6</span>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // Smooth scroll for nav links
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+
+  // Update active nav on scroll
+  const sections = document.querySelectorAll('.ds-section');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        document.querySelectorAll('.nav-link').forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === `#${id}`);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
